@@ -55,6 +55,9 @@ if (dryRun) {
 	process.exit(0);
 }
 
-const push = run('git', ['push', 'origin', `HEAD:${BRANCH}`]);
+// Authenticate through the GitHub CLI (`gh auth login` once on this machine): the stored git
+// credentials on this machine are not valid for HTTPS pushes. Applies to this one command only.
+const viaGh = run('gh', ['auth', 'status']).code === 0 ? ['-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential'] : [];
+const push = run('git', [...viaGh, 'push', 'origin', `HEAD:${BRANCH}`]);
 if (push.code !== 0) die(`git push failed:\n${push.err}`);
 console.log(`\npushed to ${BRANCH} — Vercel deploys it. Verify with: node scripts/blog/check-blog-post.mjs <slug> --live`);
