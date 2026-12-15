@@ -12,6 +12,16 @@ Node.js, Python, AWS, Postgres), and lessons from the projects listed on /projec
 | date | slug | main keyword | secondary keywords |
 | --- | --- | --- | --- |
 | 2025-03-10 | first-blog | software engineer journey | career |
+| 2026-12-15 | llm-structured-output-typescript | llm structured output | zod llm validation, json schema llm, llm json retry |
+
+### 2026-12-15 topic choice
+
+Last post was tagged career, so this run picked theme (b) AI engineering in practice. Candidates researched:
+"llm structured output" (zod/JSON schema/retries), "how to evaluate llm features" (evals in CI),
+"llm observability opentelemetry". Structured output won: high how-to intent, and ranking articles
+(mostly dev.to/Medium) focus on "turn on JSON mode + Zod" while rarely covering what native schema
+enforcement does NOT guarantee (refusals, truncation, semantic errors) or schema design for the model.
+Evals and observability stay in the backlog (observability now has an OTel GenAI semconv angle).
 
 ## Backlog
 
@@ -20,7 +30,6 @@ Node.js, Python, AWS, Postgres), and lessons from the projects listed on /projec
 | how to evaluate LLM features before shipping | evals as tests: golden sets, LLM-as-judge pitfalls, regression gates in CI | every AI feature needs it, few practical guides |
 | RAG architecture in production | chunking, hybrid search, reranking, citations, when RAG is the wrong tool | core AI engineer topic, high search interest |
 | building AI agents that don't go off the rails | tool design, permissions, human-in-the-loop, budgets, observability | agents are the current wave; practical > hype |
-| structured output from LLMs | JSON schema / tool calling, validation with zod/pydantic, retries | common pain point for backend devs adding AI |
 | designing a two-sided B2B marketplace | data model, matching, notifications; lessons from Optisena | grounded in a real project on /projects |
 | monorepo for a small product team | Turborepo, shared types, web + mobile + landing in one repo | grounded in Optisena stack |
 | modular monolith vs microservices | when to split, boundaries, data ownership, migration path | evergreen "complex systems" topic |
@@ -31,5 +40,6 @@ Node.js, Python, AWS, Postgres), and lessons from the projects listed on /projec
 | making a website readable for AI agents | llms.txt, Markdown negotiation, structured data | done on this very site |
 | Garmin Connect IQ watch app development | building Cooper Test, Monkey C constraints, sensors | niche long-tail, grounded in a project |
 | OCR + LLM pipelines | Plantastic: image → OCR → LLM, error handling, UX for uncertainty | grounded in a project |
-| observability for LLM systems | tracing prompts and tool calls, metrics, debugging bad answers | under-covered practical topic |
+| observability for LLM systems | tracing prompts and tool calls, metrics, debugging bad answers; OpenTelemetry GenAI semantic conventions (agent/tool spans) | under-covered practical topic; OTel GenAI conventions actively evolving in 2026 |
+| structured output in Python | Pydantic version of the TS post: schema design, validation, retries | pairs with llm-structured-output-typescript |
 | Postgres patterns for SaaS backends | row-level security, migrations, soft deletes, audit logs | Supabase/Postgres experience |
