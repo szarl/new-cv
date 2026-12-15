@@ -1,0 +1,160 @@
+---
+export const prerender = true;
+import { Icon } from 'astro-icon/components';
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { formatDate, getPosts, readingMinutes, type Post } from '../../lib/blog';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post);
+const { title, description, date, updated, tags } = post.data;
+const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+
+const site = Astro.site ?? new URL('https://karol-rutkowski.com');
+const url = new URL(`/blog/${post.id}`, site).href;
+const articleData = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	datePublished: isoDate(date),
+	dateModified: isoDate(updated ?? date),
+	url,
+	mainEntityOfPage: url,
+	inLanguage: 'en',
+	keywords: tags.join(', ') || undefined,
+	author: { '@id': `${site.origin}/#person` },
+	publisher: { '@id': `${site.origin}/#person` },
+};
+---
+
+<Layout title={`${title} - Karol Rutkowski`} description={description} ogType="article">
+	<Fragment slot="head">
+		<meta property="article:published_time" content={isoDate(date)} />
+		{updated && <meta property="article:modified_time" content={isoDate(updated)} />}
+		{tags.map((tag) => <meta property="article:tag" content={tag} />)}
+		<script type="application/ld+json" set:html={JSON.stringify(articleData)} />
+	</Fragment>
+
+	<section class="min-h-screen flex justify-center py-20 px-4">
+		<article class="max-w-3xl mx-auto w-full">
+			<a href="/blog" class="flex items-center text-sky-400 hover:text-sky-300 transition-colors duration-300 mb-8">
+				<Icon name="arrow-left" class="w-4 h-4 mr-2" />
+				<span class="text-sm">Back to Blog</span>
+			</a>
+			<h1 class="text-4xl md:text-5xl font-bold mb-6 text-white">{title}</h1>
+			<p class="text-gray-500 text-sm mb-10">
+				<time datetime={isoDate(date)}>{formatDate(date)}</time>
+				{updated && <> · updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time></>}
+				· {readingMinutes(post.body)} min read
+			</p>
+			<div class="post-body">
+				<Content />
+			</div>
+			<p class="post-cta mt-16 pt-8 border-t border-white/10 text-gray-400">
+				Building something similar or want to talk about it? <a href="/contact" class="text-sky-400 hover:text-sky-300">Get in touch</a>.
+			</p>
+		</article>
+	</section>
+</Layout>
+
+<style>
+	/* Typography for rendered Markdown (no Tailwind typography plugin in this project). */
+	.post-body {
+		color: rgb(203 213 225);
+		font-size: 1.0625rem;
+		line-height: 1.8;
+	}
+	.post-body :global(> * + *) {
+		margin-top: 1.25em;
+	}
+	.post-body :global(h2) {
+		margin-top: 2.25em;
+		font-size: 1.75rem;
+		line-height: 1.3;
+		font-weight: 700;
+		color: white;
+	}
+	.post-body :global(h3) {
+		margin-top: 1.75em;
+		font-size: 1.3rem;
+		font-weight: 600;
+		color: rgb(125 211 252);
+	}
+	.post-body :global(a) {
+		color: rgb(56 189 248);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.post-body :global(a:hover) {
+		color: rgb(125 211 252);
+	}
+	.post-body :global(strong) {
+		color: white;
+	}
+	.post-body :global(ul),
+	.post-body :global(ol) {
+		padding-left: 1.5em;
+	}
+	.post-body :global(ul) {
+		list-style: disc;
+	}
+	.post-body :global(ol) {
+		list-style: decimal;
+	}
+	.post-body :global(li + li) {
+		margin-top: 0.4em;
+	}
+	.post-body :global(blockquote) {
+		border-left: 3px solid rgb(56 189 248);
+		padding-left: 1em;
+		color: rgb(148 163 184);
+		font-style: italic;
+	}
+	.post-body :global(code) {
+		font-size: 0.9em;
+		background: rgb(15 23 42);
+		border: 1px solid rgb(255 255 255 / 0.08);
+		border-radius: 4px;
+		padding: 0.1em 0.35em;
+	}
+	.post-body :global(pre) {
+		overflow-x: auto;
+		border-radius: 8px;
+		border: 1px solid rgb(255 255 255 / 0.08);
+		padding: 1em 1.25em;
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+	.post-body :global(pre code) {
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+	.post-body :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+		display: block;
+		overflow-x: auto;
+	}
+	.post-body :global(th),
+	.post-body :global(td) {
+		border: 1px solid rgb(255 255 255 / 0.12);
+		padding: 0.5em 0.75em;
+		text-align: left;
+		vertical-align: top;
+	}
+	.post-body :global(th) {
+		background: rgb(255 255 255 / 0.05);
+		color: white;
+	}
+	.post-body :global(hr) {
+		border-color: rgb(255 255 255 / 0.1);
+	}
+</style>

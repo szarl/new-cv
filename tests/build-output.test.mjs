@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { createRouter } from './vercel-router.mjs';
 
-const output = new URL('../.vercel/output/', import.meta.url).pathname;
+const output = fileURLToPath(new URL('../.vercel/output/', import.meta.url));
 const request = createRouter(output);
 const HTML = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
 
@@ -80,4 +81,19 @@ test('homepage JSON-LD has a complete Organization', () => {
 test('sitemap lists only HTML pages, not the agent files', () => {
 	const sitemap = readFileSync(`${output}static/sitemap-0.xml`, 'utf8');
 	assert.doesNotMatch(sitemap, /index\.md|404\.md|llms\.txt/);
+});
+
+test('blog posts from src/content/blog are built, listed, in the sitemap and the RSS feed', () => {
+	const post = request('/blog/first-blog', { Accept: HTML });
+	assert.equal(post.status, 200);
+	assert.match(post.body, /<title>My First Blog Post - Karol Rutkowski<\/title>/);
+	assert.match(post.body, /"@type":"BlogPosting"/);
+	assert.match(post.body, /<meta property="og:type" content="article"/);
+	assert.match(request('/blog', { Accept: HTML }).body, /href="\/blog\/first-blog"/);
+	assert.match(readFileSync(`${output}static/sitemap-0.xml`, 'utf8'), /<loc>https:\/\/karol-rutkowski\.com\/blog\/first-blog<\/loc>/);
+	const rss = request('/rss.xml');
+	assert.equal(rss.status, 200);
+	assert.match(rss.body, /<link>https:\/\/karol-rutkowski\.com\/blog\/first-blog<\/link>/);
+	// The topic backlog is not a post.
+	assert.equal(request('/blog/_topics').status, 404);
 });

@@ -2,23 +2,14 @@
 export const prerender = true;
 import { Icon } from 'astro-icon/components';
 import Layout from '../layouts/Layout.astro';
+import { formatDate, getPosts, readingMinutes } from '../lib/blog';
 
-// Define blog posts in a structured array
-const posts = [
-	{
-		slug: 'first-blog',
-		title: 'My First Blog Post',
-		excerpt: "An introduction to my journey as a software engineer and the projects I've been working on recently.",
-		date: 'March 10, 2025',
-		delay: 100,
-	},
-	// Add more posts here as you create them
-];
+const posts = await getPosts();
 ---
 
 <Layout
 	title="Blog - Karol Rutkowski"
-	description="Blog of Karol Rutkowski about software engineering, AI engineering and the projects he builds."
+	description="Blog of Karol Rutkowski about building complex software systems, AI engineering, LLM apps and agents, and the projects he builds."
 >
 	<section class="min-h-screen flex justify-center py-20 px-4">
 		<div class="max-w-6xl mx-auto w-full">
@@ -26,19 +17,28 @@ const posts = [
 
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 				{
-					posts.map((post) => (
-						<div data-aos="fade-up" data-aos-delay={post.delay}>
-							<div class="bg-gray-800/50 rounded-lg p-6 shadow-xl transition-all duration-300 hover:scale-105 hover:shadow-xl border border-[rgba(255,255,255,0.1)] hover:border-[rgba(255,255,255,0.2)]">
-								<h2 class="text-2xl font-semibold text-sky-400 mb-2">{post.title}</h2>
-								<p class="text-gray-400 text-sm mb-4">{post.excerpt}</p>
+					posts.map((post, i) => (
+						<div data-aos="fade-up" data-aos-delay={Math.min(100 + i * 100, 500)}>
+							<article class="h-full flex flex-col bg-gray-800/50 rounded-lg p-6 shadow-xl transition-all duration-300 hover:scale-105 hover:shadow-xl border border-[rgba(255,255,255,0.1)] hover:border-[rgba(255,255,255,0.2)]">
+								<h2 class="text-2xl font-semibold text-sky-400 mb-2">
+									<a href={`/blog/${post.id}`}>{post.data.title}</a>
+								</h2>
+								<p class="text-gray-400 text-sm mb-4 grow">{post.data.description}</p>
+								{post.data.tags.length > 0 && (
+									<ul class="flex flex-wrap gap-2 mb-4">
+										{post.data.tags.map((tag) => (
+											<li class="text-xs text-sky-300 bg-sky-400/10 border border-sky-400/20 rounded-full px-2 py-0.5">{tag}</li>
+										))}
+									</ul>
+								)}
 								<p class="text-gray-500 text-xs mb-4">
-									<strong>Date:</strong> {post.date}
+									<time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time> · {readingMinutes(post.body)} min read
 								</p>
-								<a href={`/blog/${post.slug}`} class="flex items-center text-sky-400 hover:text-sky-300 transition-colors duration-300">
+								<a href={`/blog/${post.id}`} class="flex items-center text-sky-400 hover:text-sky-300 transition-colors duration-300">
 									<Icon name="open-in-new" class="w-4 h-4 mr-2" />
 									<span class="text-sm">Read More</span>
 								</a>
-							</div>
+							</article>
 						</div>
 					))
 				}
