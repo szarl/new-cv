@@ -9,12 +9,14 @@ interface Props {
 	title?: string;
 	description?: string;
 	noindex?: boolean;
+	ogType?: 'website' | 'article';
 }
 
 const {
 	title = 'Karol Rutkowski - AI Engineer & Software Engineer',
 	description = 'Karol Rutkowski is an AI Engineer and Software Engineer from Wrocław, Poland, building LLM-powered applications, backend services and full-stack web apps.',
 	noindex = false,
+	ogType = 'website',
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL('https://karol-rutkowski.com');
@@ -119,7 +121,7 @@ const isActive = (href: string) => (href === '/' ? section === 'home' : `/${sect
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		{canonicalPath === '/' && !noindex && <link rel="alternate" type="text/markdown" href="/index.md" />}
 
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={ogType} />
 		<meta property="og:site_name" content="Karol Rutkowski" />
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:title" content={title} />
@@ -132,7 +134,10 @@ const isActive = (href: string) => (href === '/' ? section === 'home' : `/${sect
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImageUrl} />
 
+		<link rel="alternate" type="application/rss+xml" title="Karol Rutkowski - Blog" href="/rss.xml" />
+
 		<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+		<slot name="head" />
 	</head>
 	<body class="bg-slate-50 min-h-screen bg-gradient-to-b from-sky-950 to-black text-slate-100" data-page={section}>
 		<div class="aurora" aria-hidden="true">
